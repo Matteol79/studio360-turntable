@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0b0e">
+  <title>Studio 360° Turntable — Web Firmware Installer (v3.2)</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root{
+      --bg:#0a0b0e;
+      --card:#13161c;
+      --card2:#1b2029;
+      --bdr:#262c38;
+      --txt:#f8fafc;
+      --mut:#8e99ad;
+      --acc:#f59e0b;
+      --atxt:#0b0c0f;
+      --asoft:rgba(245,158,11,0.14);
+      --ok:#10b981;
+      --red:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      padding:18px 14px 42px;
+      background:var(--bg);
+      color:var(--txt);
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      font-size:15px;
+      line-height:1.5;
+    }
+    .wrap{max-width:780px;margin:0 auto}
+
+    /* Top bar */
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:8px;
+      font-weight:800;font-size:14px;letter-spacing:0.9px;text-transform:uppercase;
+    }
+    .bdot{
+      width:9px;height:9px;border-radius:50%;
+      background:var(--acc);box-shadow:0 0 10px var(--acc);
+    }
+    .top-right{display:flex;align-items:center;gap:8px}
+    .ver{
+      padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
+      color:var(--acc);background:var(--asoft);border:1px solid rgba(245,158,11,0.35);
+    }
+    .lang-btn{
+      padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;
+      background:var(--card2);color:var(--txt);border:1px solid var(--bdr);cursor:pointer;
+    }
+    .lang-btn:hover{border-color:var(--acc)}
+
+    /* Cards */
+    .card{
+      background:var(--card);
+      border:1px solid var(--bdr);
+      border-radius:18px;
+      padding:20px;
+      margin-bottom:14px;
+    }
+    .hero{
+      background:linear-gradient(180deg,#161a22 0%,#11141a 100%);
+      text-align:center;
+      padding:26px 20px;
+    }
+    h1{margin:0 0 8px;font-size:26px;font-weight:800;letter-spacing:-0.4px}
+    h2{
+      margin:0 0 12px;font-size:14px;font-weight:800;letter-spacing:0.6px;
+      text-transform:uppercase;color:var(--acc);
+    }
+    .lead{margin:0 auto 20px;max-width:560px;color:var(--mut);font-size:15px}
+
+    /* Install button */
+    .flash-box{
+      display:flex;flex-direction:column;align-items:center;gap:10px;
+      margin:18px 0 22px;
+    }
+    .btn-install{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      background:var(--acc);color:var(--atxt);
+      border:none;border-radius:13px;
+      padding:14px 26px;font-size:16px;font-weight:800;cursor:pointer;
+      box-shadow:0 8px 26px rgba(245,158,11,0.28);
+      transition:transform 0.1s, filter 0.15s;
+    }
+    .btn-install:hover{filter:brightness(1.06)}
+    .btn-install:active{transform:scale(0.97)}
+    .warn-box{
+      display:inline-block;
+      background:rgba(239,68,68,0.12);
+      border:1px solid rgba(239,68,68,0.4);
+      color:#fca5a5;
+      border-radius:12px;padding:12px 16px;font-size:13px;max-width:500px;
+    }
+
+    /* 3 steps */
+    .steps{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+      text-align:left;margin-top:8px;
+    }
+    .step{
+      background:var(--card2);border:1px solid var(--bdr);
+      border-radius:13px;padding:12px 13px;
+    }
+    .step-n{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:22px;height:22px;border-radius:50%;
+      background:var(--asoft);color:var(--acc);
+      font-size:12px;font-weight:800;margin-bottom:6px;
+    }
+    .step b{display:block;font-size:13px;margin-bottom:4px;color:var(--txt)}
+    .step p{margin:0;font-size:12px;color:var(--mut);line-height:1.45}
+
+    /* Grid sections */
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+    /* Wiring SVG & table */
+    .svg-wrap{
+      background:#0c0e13;border:1px solid var(--bdr);border-radius:13px;
+      padding:12px;margin-bottom:14px;overflow-x:auto;
+    }
+    .svg-wrap svg{width:100%;max-width:680px;height:auto;display:block;margin:0 auto}
+
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px 10px;border-bottom:1px solid var(--bdr);text-align:left}
+    th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:0.5px}
+    tr:last-child td{border-bottom:none}
+    .pill-wire{
+      display:inline-block;width:10px;height:10px;border-radius:50%;
+      margin-right:7px;vertical-align:middle;
+    }
+    code{
+      background:var(--card2);border:1px solid var(--bdr);
+      padding:2px 6px;border-radius:6px;font-size:12px;color:#fcd34d;
+    }
+
+    /* Feature list */
+    ul.feat{margin:0;padding-left:18px;color:var(--mut);font-size:14px}
+    ul.feat li{margin-bottom:7px}
+    ul.feat b{color:var(--txt)}
+
+    /* Links / secondary buttons */
+    .link-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .btn-sec{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:9px 14px;border-radius:10px;
+      background:var(--card2);border:1px solid var(--bdr);
+      color:var(--txt);text-decoration:none;font-size:13px;font-weight:700;
+    }
+    .btn-sec:hover{border-color:var(--acc);color:var(--acc)}
+    .note{font-size:12px;color:var(--mut);margin-top:10px}
+    a{color:var(--acc)}
+
+    footer{
+      text-align:center;color:var(--mut);font-size:12px;
+      margin-top:22px;padding-top:14px;border-top:1px solid var(--bdr);
+    }
+
+    @media (max-width:680px){
+      .steps,.g2{grid-template-columns:1fr}
+      h1{font-size:22px}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand"><span class="bdot"></span><span>STUDIO 360&deg;</span></div>
+    <div class="top-right">
+      <span class="ver">v3.2 &middot; ESP32</span>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN / IT</button>
+    </div>
+  </div>
+
+  <!-- HERO FLASHER -->
+  <div class="card hero">
+    <h1 data-i18n="h1">Studio 360&deg; Modular Turntable</h1>
+    <p class="lead" data-i18n="lead">Install the official ESP32 firmware directly from your browser in 1 click &mdash; no Arduino IDE, no libraries, no partition setup required.</p>
+
+    <div class="flash-box">
+      <esp-web-install-button manifest="manifest.json">
+        <button slot="activate" class="btn-install">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v12"/><polyline points="7 9 12 14 17 9"/><path d="M5 18h14"/><path d="M7 22h10"/></svg>
+          <span data-i18n="btn_flash">Install Firmware v3.2</span>
+        </button>
+        <span slot="unsupported" class="warn-box" data-i18n="unsupported">
+          Your browser does not support USB flashing (Web Serial). Open this page on a PC or Mac using <b>Google Chrome</b>, <b>Microsoft Edge</b> or <b>Opera</b>.
+        </span>
+        <span slot="not-allowed" class="warn-box" data-i18n="not_allowed">
+          USB flashing requires HTTPS (open this page via GitHub Pages).
+        </span>
+      </esp-web-install-button>
+      <div class="note" data-i18n="hw_req">Hardware: <b>ESP32 30-pin (ESP32 Dev Module)</b> + <b>ULN2003</b> + <b>28BYJ-48 5V</b> (no Expansion Shield).</div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <span class="step-n">1</span>
+        <b data-i18n="s1_t">Connect ESP32 via USB</b>
+        <p data-i18n="s1_d">Plug your ESP32 into your PC/Mac with a data USB-C cable. If no port appears, install the CP2102 or CH340 driver below.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">2</span>
+        <b data-i18n="s2_t">Click Install Firmware</b>
+        <p data-i18n="s2_d">Select the ESP32 serial port and wait ~20 seconds. Hold the BOOT button on the ESP32 only if it asks to connect.</p>
+      </div>
+      <div class="step">
+        <span class="step-n">3</span>
+        <b data-i18n="s3_t">Connect &amp; Shoot 360&deg;</b>
+        <p data-i18n="s3_d">Join Wi-Fi <b>Piattaforma360</b> (pass <code>12345678</code>) and open <code>http://192.168.4.1</code>. Then set your home Wi-Fi in Setup!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIRING DIAGRAM -->
+  <div class="card">
+    <h2 data-i18n="wire_h">Wiring &mdash; 6 Dupont F-F Wires (Zero Soldering)</h2>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 680 235" xmlns="http://www.w3.org/2000/svg">
+        <!-- ESP32 board -->
+        <rect x="20" y="20" width="195" height="195" rx="14" fill="#171c24" stroke="#334155" stroke-width="2"/>
+        <rect x="85" y="12" width="65" height="16" rx="4" fill="#475569"/>
+        <text x="117" y="23" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="700">USB-C</text>
+        <text x="117" y="50" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="800">ESP32 30-PIN</text>
+        <text x="117" y="65" text-anchor="middle" fill="#8e99ad" font-size="10">ESP32 Dev Module</text>
+
+        <!-- ESP32 pin labels -->
+        <g font-family="monospace" font-size="12" font-weight="700">
+          <text x="195" y="92" text-anchor="end" fill="#e2e8f0">D14</text>
+          <text x="195" y="114" text-anchor="end" fill="#e2e8f0">D27</text>
+          <text x="195" y="136" text-anchor="end" fill="#e2e8f0">D26</text>
+          <text x="195" y="158" text-anchor="end" fill="#e2e8f0">D25</text>
+          <text x="195" y="182" text-anchor="end" fill="#fca5a5">VIN (5V)</text>
+          <text x="195" y="202" text-anchor="end" fill="#cbd5e1">GND</text>
+        </g>
+
+        <!-- Pin dots ESP32 -->
+        <circle cx="207" cy="88" r="4.5" fill="#38bdf8"/>
+        <circle cx="207" cy="110" r="4.5" fill="#a78bfa"/>
+        <circle cx="207" cy="132" r="4.5" fill="#34d399"/>
+        <circle cx="207" cy="154" r="4.5" fill="#fbbf24"/>
+        <circle cx="207" cy="178" r="4.5" fill="#ef4444"/>
+        <circle cx="207" cy="198" r="4.5" fill="#94a3b8"/>
+
+        <!-- 6 Colored wires -->
+        <g fill="none" stroke-width="3" stroke-linecap="round">
+          <path d="M212 88 C295 88, 305 88, 388 88" stroke="#38bdf8"/>
+          <path d="M212 110 C295 110, 305 110, 388 110" stroke="#a78bfa"/>
+          <path d="M212 132 C295 132, 305 132, 388 132" stroke="#34d399"/>
+          <path d="M212 154 C295 154, 305 154, 388 154" stroke="#fbbf24"/>
+          <path d="M212 178 C295 178, 305 178, 388 178" stroke="#ef4444"/>
+          <path d="M212 198 C295 198, 305 198, 388 198" stroke="#94a3b8"/>
+        </g>
+        <text x="300" y="72" text-anchor="middle" fill="#8e99ad" font-size="11" font-weight="600">6x Dupont F-F (10 cm)</text>
+
+        <!-- ULN2003 board -->
+        <rect x="385" y="20" width="155" height="195" rx="14" fill="#171c24" stroke="#334155" stroke-width="2"/>
+        <text x="462" y="50" text-anchor="middle" fill="#10b981" font-size="13" font-weight="800">ULN2003</text>
+        <text x="462" y="65" text-anchor="middle" fill="#8e99ad" font-size="10">Stepper Driver</text>
+
+        <!-- Pin dots ULN2003 -->
+        <circle cx="393" cy="88" r="4.5" fill="#38bdf8"/>
+        <circle cx="393" cy="110" r="4.5" fill="#a78bfa"/>
+        <circle cx="393" cy="132" r="4.5" fill="#34d399"/>
+        <circle cx="393" cy="154" r="4.5" fill="#fbbf24"/>
+        <circle cx="393" cy="178" r="4.5" fill="#ef4444"/>
+        <circle cx="393" cy="198" r="4.5" fill="#94a3b8"/>
+
+        <g font-family="monospace" font-size="12" font-weight="700">
+          <text x="405" y="92" fill="#e2e8f0">IN1</text>
+          <text x="405" y="114" fill="#e2e8f0">IN2</text>
+          <text x="405" y="136" fill="#e2e8f0">IN3</text>
+          <text x="405" y="158" fill="#e2e8f0">IN4</text>
+          <text x="405" y="182" fill="#fca5a5">+ (5V)</text>
+          <text x="405" y="202" fill="#cbd5e1">- (GND)</text>
+        </g>
+
+        <!-- Motor connector -->
+        <line x1="540" y1="118" x2="574" y2="118" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4 3"/>
+        <circle cx="622" cy="118" r="42" fill="#171c24" stroke="#f59e0b" stroke-width="2"/>
+        <circle cx="622" cy="118" r="10" fill="#262c38" stroke="#8e99ad" stroke-width="1.5"/>
+        <text x="622" y="176" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">28BYJ-48</text>
+        <text x="622" y="191" text-anchor="middle" fill="#8e99ad" font-size="10">5V · JST plug</text>
+      </svg>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th data-i18n="th_sig">Signal</th>
+          <th>ESP32 30-pin</th>
+          <th>ULN2003</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="pill-wire" style="background:#38bdf8"></span>Motor 1</td><td><code>D14</code></td><td><code>IN1</code></td></tr>
+        <tr><td><span class="pill-wire" style="background:#a78bfa"></span>Motor 2</td><td><code>D27</code></td><td><code>IN2</code></td></tr>
+        <tr><td><span class="pill-wire" style="background:#34d399"></span>Motor 3</td><td><code>D26</code></td><td><code>IN3</code></td></tr>
+        <tr><td><span class="pill-wire" style="background:#fbbf24"></span>Motor 4</td><td><code>D25</code></td><td><code>IN4</code></td></tr>
+        <tr><td><span class="pill-wire" style="background:#ef4444"></span>Power +5V</td><td><code>VIN</code></td><td><code>+</code> (5-12V)</td></tr>
+        <tr><td><span class="pill-wire" style="background:#94a3b8"></span>Ground</td><td><code>GND</code></td><td><code>-</code> (GND)</td></tr>
+      </tbody>
+    </table>
+    <p class="note" data-i18n="pwr_note">Power the ESP32 via USB-C using any standard <b>5V 1A / 2A</b> smartphone charger or power bank. Make sure the jumper next to <code>+ / -</code> on the ULN2003 is installed.</p>
+  </div>
+
+  <!-- FEATURES & QUICK GUIDE -->
+  <div class="g2">
+    <div class="card">
+      <h2 data-i18n="feat_h">Firmware v3.2 Features</h2>
+      <ul class="feat">
+        <li data-i18n="f1"><b>Standalone Web App (IT / EN)</b>: dark studio UI with live 72-tick SVG dial, auto landscape 2-column mode on phones/tablets.</li>
+        <li data-i18n="f2"><b>Home Wi-Fi + Hotspot Fallback</b>: opens at <code>http://piattaforma360.local</code> (or local IP) at home, and auto-reopens hotspot <code>Piattaforma360</code> away from home.</li>
+        <li data-i18n="f3"><b>Native Bluetooth Shutter (iOS &amp; Android)</b>: pair <b>Piattaforma360 Cam</b> once (uses Volume Up HID &mdash; never hides iPhone keyboard).</li>
+        <li data-i18n="f4"><b>3 Studio Modes</b>: 360&deg; Photos (8/12/24/36), 360&deg; Video / 3D Scanner (1-3 turns), and <b>Pendulum Showcase</b> (1/2/3/5/&infin; full cycles with auto-return to 0&deg; &amp; REC stop).</li>
+        <li data-i18n="f5"><b>Precision Calibration</b>: <code>12287</code> steps/rev default for 3:1 herringbone gears, soft ramp, direction invert &amp; backlash saved in flash.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="open_h">Open Source &amp; Drivers</h2>
+      <p style="margin:0 0 10px;color:var(--mut);font-size:14px" data-i18n="open_d">Prefer compiling yourself in Arduino IDE or inspecting the code? The complete source code is included below.</p>
+      <ul class="feat" style="margin-bottom:12px">
+        <li><b>Board</b>: <code>ESP32 Dev Module</code></li>
+        <li><b>Partition Scheme</b>: <code>Huge APP (3MB No OTA/1MB SPIFFS)</code></li>
+        <li><b>Library (1 only)</b>: <code>NimBLE-Arduino</code> (by h2zero, v2.x)</li>
+      </ul>
+      <div class="link-row">
+        <a class="btn-sec" href="firmware/piattaforma_360.ino" download>
+          <span data-i18n="dl_ino">Download piattaforma_360.ino</span>
+        </a>
+        <!-- MATTEO: quando pubblichi su MakerWorld sostituisci # con il link del tuo modello e rimuovi display:none -->
+        <a class="btn-sec" href="#" style="display:none" target="_blank" rel="noopener">MakerWorld 3D Model</a>
+      </div>
+      <p class="note" data-i18n="drv_note">
+        USB driver if your PC doesn't detect the ESP32 port:
+        <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">CP2102 (Silicon Labs)</a> &middot;
+        <a href="https://www.wch-ic.com/downloads/CH341SER_ZIP.html" target="_blank" rel="noopener">CH340 (WCH)</a>
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    Designed by <b>Matteol79</b> &middot; Studio 360&deg; Modular Turntable Firmware v3.2 (Open Source) &middot;
+    Powered by <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">ESP Web Tools</a>
+  </footer>
+</div>
+
+<script>
+const TR = {
+  en: {
+    h1: "Studio 360\u00B0 Modular Turntable",
+    lead: "Install the official ESP32 firmware directly from your browser in 1 click \u2014 no Arduino IDE, no libraries, no partition setup required.",
+    btn_flash: "Install Firmware v3.2",
+    unsupported: "Your browser does not support USB flashing (Web Serial). Open this page on a PC or Mac using <b>Google Chrome</b>, <b>Microsoft Edge</b> or <b>Opera</b>.",
+    not_allowed: "USB flashing requires HTTPS (open this page via GitHub Pages).",
+    hw_req: "Hardware: <b>ESP32 30-pin (ESP32 Dev Module)</b> + <b>ULN2003</b> + <b>28BYJ-48 5V</b> (no Expansion Shield).",
+    s1_t: "Connect ESP32 via USB",
+    s1_d: "Plug your ESP32 into your PC/Mac with a data USB-C cable. If no port appears, install the CP2102 or CH340 driver below.",
+    s2_t: "Click Install Firmware",
+    s2_d: "Select the ESP32 serial port and wait ~20 seconds. Hold the BOOT button on the ESP32 only if it asks to connect.",
+    s3_t: "Connect & Shoot 360\u00B0",
+    s3_d: "Join Wi-Fi <b>Piattaforma360</b> (pass <code>12345678</code>) and open <code>http://192.168.4.1</code>. Then set your home Wi-Fi in Setup!",
+    wire_h: "Wiring \u2014 6 Dupont F-F Wires (Zero Soldering)",
+    th_sig: "Signal",
+    pwr_note: "Power the ESP32 via USB-C using any standard <b>5V 1A / 2A</b> smartphone charger or power bank. Make sure the jumper next to <code>+ / -</code> on the ULN2003 is installed.",
+    feat_h: "Firmware v3.2 Features",
+    f1: "<b>Standalone Web App (IT / EN)</b>: dark studio UI with live 72-tick SVG dial, auto landscape 2-column mode on phones/tablets.",
+    f2: "<b>Home Wi-Fi + Hotspot Fallback</b>: opens at <code>http://piattaforma360.local</code> (or local IP) at home, and auto-reopens hotspot <code>Piattaforma360</code> away from home.",
+    f3: "<b>Native Bluetooth Shutter (iOS &amp; Android)</b>: pair <b>Piattaforma360 Cam</b> once (uses Volume Up HID \u2014 never hides iPhone keyboard).",
+    f4: "<b>3 Studio Modes</b>: 360\u00B0 Photos (8/12/24/36), 360\u00B0 Video / 3D Scanner (1-3 turns), and <b>Pendulum Showcase</b> (1/2/3/5/\u221E full cycles with auto-return to 0\u00B0 &amp; REC stop).",
+    f5: "<b>Precision Calibration</b>: <code>12287</code> steps/rev default for 3:1 herringbone gears, soft ramp, direction invert &amp; backlash saved in flash.",
+    open_h: "Open Source & Drivers",
+    open_d: "Prefer compiling yourself in Arduino IDE or inspecting the code? The complete source code is included below.",
+    dl_ino: "Download piattaforma_360.ino",
+    drv_note: 'USB driver if your PC doesn\'t detect the ESP32 port: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">CP2102 (Silicon Labs)</a> &middot; <a href="https://www.wch-ic.com/downloads/CH341SER_ZIP.html" target="_blank" rel="noopener">CH340 (WCH)</a>'
+  },
+  it: {
+    h1: "Piattaforma Girevole Modulare Studio 360\u00B0",
+    lead: "Installa il firmware ufficiale ESP32 direttamente dal browser con 1 clic \u2014 senza Arduino IDE, senza librerie e senza impostare partizioni.",
+    btn_flash: "Installa Firmware v3.2",
+    unsupported: "Questo browser non supporta il flash USB (Web Serial). Apri la pagina da PC o Mac con <b>Google Chrome</b>, <b>Microsoft Edge</b> o <b>Opera</b>.",
+    not_allowed: "Il flash USB richiede HTTPS (apri la pagina da GitHub Pages).",
+    hw_req: "Hardware: <b>ESP32 30-pin (ESP32 Dev Module)</b> + <b>ULN2003</b> + <b>28BYJ-48 5V</b> (senza Expansion Shield).",
+    s1_t: "Collega l'ESP32 via USB",
+    s1_d: "Collega l'ESP32 al PC/Mac con un cavo USB-C dati. Se non vedi la porta seriale, installa i driver CP2102 o CH340 qui sotto.",
+    s2_t: "Clicca Installa Firmware",
+    s2_d: "Scegli la porta USB dell'ESP32 e attendi ~20 secondi. Tieni premuto il tasto BOOT sull'ESP32 solo se te lo chiede.",
+    s3_t: "Collegati e scatta in 360\u00B0",
+    s3_d: "Connettiti al Wi-Fi <b>Piattaforma360</b> (pass <code>12345678</code>) e apri <code>http://192.168.4.1</code>. Poi imposta il Wi-Fi di casa in Calibra!",
+    wire_h: "Cablaggio \u2014 6 cavetti Dupont F-F (Zero saldature)",
+    th_sig: "Segnale",
+    pwr_note: "Alimenta l'ESP32 dalla porta USB-C con un normale caricatore smartphone <b>5V 1A / 2A</b> o power bank. Verifica che il jumper vicino a <code>+ / -</code> sull'ULN2003 sia inserito.",
+    feat_h: "Funzioni Firmware v3.2",
+    f1: "<b>Web App Standalone (IT / EN)</b>: grafica dark da studio con quadrante SVG 72 tacche live e layout orizzontale automatico a 2 colonne.",
+    f2: "<b>Wi-Fi di casa + Hotspot automatico</b>: in casa si apre su <code>http://piattaforma360.local</code> (o IP locale); fuori casa riapre l'hotspot <code>Piattaforma360</code>.",
+    f3: "<b>Scatto Foto &amp; Video Bluetooth (iPhone &amp; Android)</b>: associa una volta <b>Piattaforma360 Cam</b> (usa Volume Su HID \u2014 non nasconde la tastiera su iPhone).",
+    f4: "<b>3 Modalit\u00E0 Studio</b>: Scatti 360\u00B0 (8/12/24/36), Video 360\u00B0 / Scanner 3D (1-3 giri) e <b>Pendolo Showcase</b> (1/2/3/5/\u221E cicli completi con rientro a 0\u00B0 e stop REC).",
+    f5: "<b>Calibrazione precisa</b>: <code>12287</code> passi/giro di default per ingranaggi 3:1 a spina di pesce, rampa morbida, inversione senso e gioco salvati in flash.",
+    open_h: "Open Source & Driver USB",
+    open_d: "Vuoi controllare il codice o compilarlo tu in Arduino IDE? Il sorgente completo \u00E8 disponibile qui sotto.",
+    dl_ino: "Scarica piattaforma_360.ino",
+    drv_note: 'Driver USB se il PC non rileva la porta dell\'ESP32: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">CP2102 (Silicon Labs)</a> &middot; <a href="https://www.wch-ic.com/downloads/CH341SER_ZIP.html" target="_blank" rel="noopener">CH340 (WCH)</a>'
+  }
+};
+
+let lang = (navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en';
+try { const s = localStorage.getItem('s360_flash_lang'); if (s === 'it' || s === 'en') lang = s; } catch(e) {}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (TR[lang][k]) el.innerHTML = TR[lang][k];
+  });
+  document.getElementById('langBtn').textContent = (lang === 'it') ? 'EN' : 'IT';
+}
+function toggleLang(){
+  lang = (lang === 'it') ? 'en' : 'it';
+  try { localStorage.setItem('s360_flash_lang', lang); } catch(e) {}
+  applyLang();
+}
+applyLang();
+</script>
+</body>
+</html>

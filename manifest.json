@@ -1,0 +1,16 @@
+{
+  "name": "Studio 360 Turntable",
+  "version": "3.2",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "firmware/piattaforma_360.ino.bootloader.bin", "offset": 4096 },
+        { "path": "firmware/piattaforma_360.ino.partitions.bin", "offset": 32768 },
+        { "path": "firmware/boot_app0.bin", "offset": 57344 },
+        { "path": "firmware/piattaforma_360.ino.bin", "offset": 65536 }
+      ]
+    }
+  ]
+}
